@@ -345,57 +345,66 @@
 <div class="note"><span class="ui">셔터 해제</span>를 누르면 셔터를 놓고 자동 촬영을 끕니다. 자동 촬영 중에 앱이 강제 종료되면 셔터가 눌린 채 남을 수 있습니다. 카메라가 계속 연사하면 케이블을 뽑으세요.</div>
 
 <h3 id="plane-receiver">ADS-B 수신기 준비</h3>
-<p>라이브 감시는 직접 운영하는 ADS-B 수신기의 데이터를 씁니다. 항공기가 1090 MHz로 내보내는 위치 신호를 받는 장비로, Raspberry Pi와 USB 수신기, 안테나로 구성할 수 있습니다. 아래는 개발자가 실제로 쓰는 구성입니다. 제품 구성과 판매처는 바뀔 수 있습니다.</p>
+<p>라이브 감시는 직접 운영하는 ADS-B 수신기의 데이터를 씁니다. 항공기가 1090 MHz로 내보내는 위치 신호를 받는 장비로, Raspberry Pi와 USB 수신기, 안테나로 만들 수 있습니다. 아래는 개발자가 실제로 만들어 쓰는 구성이며, FlightAware가 무료로 배포하는 <b>PiAware</b> 이미지를 씁니다. 제품 구성과 판매처는 바뀔 수 있습니다.</p>
+
 <p><strong>준비물</strong></p>
 <ul>
-<li><b>Raspberry Pi</b>: Raspberry Pi 5에서 쓰고 있습니다. 아래 수신기 이미지는 Pi 2~5를 지원합니다. 전원 어댑터와 microSD 카드도 필요합니다.</li>
-<li><b>USB 수신기</b>: <a href="https://flightaware.store/products/pro-stick-plus" rel="noopener">FlightAware Pro Stick Plus</a>. 1090 MHz 필터와 증폭기가 들어 있어 도심이나 기지국 근처에서 유리합니다. 안테나 단자는 SMA 암입니다.</li>
-<li><b>안테나</b>: <a href="https://flightaware.store/products/antenna-1090mhz" rel="noopener">FlightAware 1090 MHz 안테나</a>(길이 약 66 cm, 실외용). 단자가 N형 암이라 <b>N형 수 ↔ SMA 수 동축 케이블</b>이 따로 필요합니다. 케이블은 짧을수록, 손실이 적은 종류일수록 좋습니다.</li>
+<li><b>Raspberry Pi</b>: Raspberry Pi 5(메모리 4 GB)에서 쓰고 있습니다. 전원(Pi 5는 USB-C 5 V 5 A 권장)도 필요합니다.</li>
+<li><b>microSD 카드</b>: 이미지가 4 GB 정도라 16 GB 이상이면 충분합니다.</li>
+<li><b>USB 수신기</b>: <a href="https://flightaware.store/products/pro-stick-plus" rel="noopener">FlightAware Pro Stick Plus</a>. 1090 MHz 필터와 증폭기가 들어 있어 도심이나 기지국 근처에서 유리합니다.</li>
+<li><b>안테나</b>: <a href="https://flightaware.store/products/indoor-antenna-17cm-two-coil" rel="noopener">FlightAware Indoor Antenna</a>(길이 17 cm, 자석 받침, 케이블 일체형). SMA 단자라 Pro Stick Plus에 바로 꽂고, 가벼워서 들고 다니기 좋습니다. 더 멀리 받고 싶다면 실외용 안테나를 씁니다.</li>
+<li><b>Mac 또는 PC</b>: microSD 카드에 이미지를 쓸 때 필요합니다(카드 리더 포함).</li>
 </ul>
-<p><strong>설치</strong></p>
+<figure class="shot pair"><img src="/img/guide/adsb-parts.jpg" alt="ADS-B 수신기 부품" width="900" height="1200" loading="lazy" style="max-width:300px"><img src="/img/guide/adsb-power.jpg" alt="조립한 ADS-B 수신기와 휴대용 전원" width="900" height="1200" loading="lazy" style="max-width:300px"><figcaption>왼쪽: 안테나, Raspberry Pi 5(케이스), Pro Stick Plus, microSD 카드. 오른쪽: Pro Stick Plus를 Pi의 USB 포트에, 안테나를 Pro Stick Plus에 꽂고 휴대용 전원으로 켠 모습.</figcaption></figure>
+<p><strong>microSD 카드 만들기</strong></p>
 <ol>
-      <li><b>수신기 이미지를 내려받습니다.</b>
-        <span><a href="https://adsb.im" rel="noopener">adsb.im</a>에서 Raspberry Pi용 ADS-B Feeder Image를 받습니다.</span></li>
-      <li><b>microSD 카드에 씁니다.</b>
-        <span>Raspberry Pi Imager 같은 도구로 내려받은 이미지를 microSD 카드에 씁니다.</span></li>
-      <li><b>장비를 연결하고 켭니다.</b>
-        <span>안테나 → 동축 케이블 → Pro Stick Plus → Pi의 USB 포트 순으로 연결하고, 네트워크(유선 랜이 가장 쉽습니다)에 연결한 뒤 전원을 넣습니다. 첫 부팅은 몇 분 걸립니다.</span></li>
-      <li><b>설정 화면을 엽니다.</b>
-        <span>같은 네트워크의 브라우저에서 <a href="https://my.adsb.im" rel="noopener">my.adsb.im</a>에 접속하면 수신기를 찾아 줍니다. 찾지 못하면 공유기 관리 화면에서 Pi의 IP 주소를 확인해 <code>http://IP주소</code>로 엽니다.</span></li>
-      <li><b>기본 정보를 넣습니다.</b>
-        <span>수신기 이름, 위치(위도·경도), 안테나 높이를 넣고 USB 수신기를 고릅니다. 받은 데이터를 adsb.lol 같은 커뮤니티에 공유할지도 여기서 고를 수 있습니다(선택).</span></li>
-      <li><b>수신을 확인합니다.</b>
-        <span>설정 화면의 <span class="ui">MAP</span>에 주변 비행기가 보이면 수신하고 있는 것입니다.</span></li>
+      <li><b>PiAware 이미지를 내려받습니다.</b>
+        <span><a href="https://www.flightaware.com/adsb/piaware/build" rel="noopener">FlightAware PiAware 페이지</a>에서 SD 카드 이미지(<code>piaware-sd-card-…img.xz</code>)를 받습니다.</span></li>
+      <li><b>Raspberry Pi Imager로 씁니다.</b>
+        <span><a href="https://www.raspberrypi.com/software/" rel="noopener">Raspberry Pi Imager</a>에서 장치(Raspberry Pi 5)를 고르고, 운영 체제 목록 맨 아래의 <span class="ui">사용자 정의 사용</span>으로 내려받은 이미지를 고른 뒤, 저장소에서 microSD 카드를 고르고 <span class="ui">쓰기</span>를 누릅니다. 카드의 모든 데이터가 지워지니 저장소를 꼭 확인하세요. Mac에서는 디스크 접근을 위해 로그인 암호를 묻습니다.</span></li>
+      <li><b>Wi-Fi(휴대폰 핫스팟)를 적습니다.</b>
+        <span>쓰기가 끝나면 카드가 자동으로 꺼집니다. 카드를 다시 꽂으면 <code>bootfs</code> 볼륨이 보입니다. 그 안의 <code>piaware-config.txt</code>를 텍스트 편집기로 열고 아래 세 줄을 맞춘 뒤 저장합니다. 이름과 비밀번호는 iPhone 핫스팟의 것을 적습니다(아래 ‘촬영 현장에서 쓰기’).</span></li>
     </ol>
-<p><strong>안테나 두는 곳</strong>: 1090 MHz 신호는 거의 직진하므로 하늘이 넓게 트인 높은 곳일수록 멀리 받습니다. 실외(옥상, 베란다 바깥)가 가장 좋고, 실내라면 창가에 세웁니다. 받을 수 있는 거리는 지형, 건물, 설치 높이에 따라 크게 달라집니다.</p>
+<pre><code>wireless-network yes
+wireless-ssid iPhone
+wireless-password 핫스팟비밀번호</code></pre>
+<figure class="shot"><img src="/img/guide/adsb-config.jpg" alt="piaware-config.txt의 Wi-Fi 설정" width="1312" height="740" loading="lazy"><figcaption><code>piaware-config.txt</code>: <code>wireless-ssid</code>에 핫스팟 이름, <code>wireless-password</code>에 비밀번호를 적습니다.</figcaption></figure>
+<ul>
+<li>이름이나 비밀번호에 공백이나 <code>#</code> 같은 기호가 있으면 곧은 큰따옴표로 감쌉니다(<code>"my phone"</code>). Mac 텍스트 편집기는 따옴표를 둥근 따옴표로 바꿀 수 있으니, 이름을 영문과 숫자로 짧게 두는 편이 안전합니다.</li>
+<li>Wi-Fi는 하나만 적을 수 있습니다. 집에서는 핫스팟을 켜 두거나, Pi에 유선 랜 케이블을 꽂으면 됩니다(유선은 따로 설정하지 않아도 연결됩니다).</li>
+</ul>
+<p><strong>켜고 수신 확인하기</strong></p>
+<ol>
+      <li><b>장비를 연결합니다.</b>
+        <span>카드를 Pi에 꽂고, Pro Stick Plus를 Pi의 USB 포트에, 안테나를 Pro Stick Plus에 연결합니다.</span></li>
+      <li><b>핫스팟을 켜고 Pi 전원을 넣습니다.</b>
+        <span>Pi가 연결될 때까지 iPhone의 <span class="ui">개인용 핫스팟</span> 화면을 열어 두세요. 첫 부팅은 몇 분 걸립니다.</span></li>
+      <li><b>브라우저로 확인합니다.</b>
+        <span>핫스팟을 켠 iPhone의 브라우저에서 <code>http://piaware.local:8080</code>을 엽니다. 지도에 주변 비행기가 보이면 수신하고 있는 것입니다.</span></li>
+    </ol>
+<figure class="shot phone"><img src="/img/guide/adsb-skyaware.jpg" alt="iPhone에서 연 PiAware SkyAware 화면" width="660" height="1434" loading="lazy"><figcaption>iPhone 브라우저에서 연 <code>piaware.local:8080</code>(SkyAware): 수신 중인 기체가 지도와 목록에 나옵니다.</figcaption></figure>
+<p>PiAware는 받은 데이터를 FlightAware에 보내는 프로그램입니다. 화면의 <span class="ui">Claim this feeder on FlightAware</span>는 FlightAware 계정 연결이며, MoonAlign에는 필요 없습니다.</p>
 <p><strong>MoonAlign에 연결하기</strong></p>
 <ul>
-<li>데이터 주소는 <code>http://수신기이름.l.adsb.im:8080/data/aircraft.json</code>입니다. 수신기 설정 화면 맨 아래에 나오는 이름 주소(<code>http://수신기이름.l.adsb.im/</code>)에 <code>:8080/data/aircraft.json</code>을 붙이면 됩니다.</li>
-<li>이름 주소가 열리지 않으면 IP 주소로 씁니다(<code>http://192.168.x.x:8080/data/aircraft.json</code>). 공유기에 따라 이름 주소를 막기도 합니다.</li>
+<li>계획 화면 비행기 패널의 <span class="ui">내 수신기</span>에 <code>http://piaware.local:8080/data/aircraft.json</code>을 넣고 <span class="ui">라이브 감시 시작</span>을 누릅니다. 처음에는 <b>로컬 네트워크 권한</b>을 묻습니다. 허용하세요.</li>
+<li>이름 주소(<code>piaware.local</code>)가 열리지 않으면 IP 주소로 씁니다. iPhone 핫스팟에서는 수신기가 보통 <code>172.20.10.2</code>부터 차례로 주소를 받으니, <code>http://172.20.10.2:8080</code>처럼 끝자리를 바꿔 가며 열어 보고 열리는 주소로 <code>http://172.20.10.x:8080/data/aircraft.json</code>을 씁니다. Android 핫스팟은 주소 범위가 기종마다 다르니 핫스팟 설정의 연결된 기기 목록에서 확인하세요.</li>
 <li>브라우저로 이 주소를 열었을 때 기체 정보가 담긴 JSON 형식의 텍스트가 보이면 올바른 주소입니다.</li>
-<li>계획 화면 비행기 패널의 <span class="ui">내 수신기</span>에 주소를 넣고, 처음 감시를 시작할 때 묻는 <b>로컬 네트워크 권한</b>을 허용합니다.</li>
 </ul>
-<p><strong>촬영 현장에서 쓰기(iPhone 핫스팟 예시)</strong></p>
-<p>수신기는 <b>촬영지에 두어야 합니다</b>. 앱은 수신기가 받은 기체만 계산하므로, 수신기가 촬영지 주변 상공의 비행기를 받아야 통과를 알릴 수 있습니다. 촬영지에서는 휴대폰 핫스팟으로 수신기와 휴대폰을 같은 네트워크에 둡니다. 아래 절차와 <code>172.20.10.x</code> 주소는 iPhone 핫스팟 기준이며, Android는 핫스팟 메뉴 위치와 주소 범위가 기종마다 다릅니다.</p>
+<figure class="shot phone"><img src="/img/guide/adsb-app-ko.jpg" alt="MoonAlign 비행기 라이브 감시와 내 수신기 주소" width="660" height="1434" loading="lazy"><figcaption>MoonAlign iPhone 계획 화면: <span class="ui">내 수신기</span>에 <code>piaware.local</code> 주소를 넣고 라이브 감시 중인 모습. 지도에 수신기가 받은 기체가 나옵니다.</figcaption></figure>
+<p><strong>촬영 현장에서 쓰기(iPhone 핫스팟)</strong></p>
+<p>수신기는 <b>촬영지에 두어야 합니다</b>. 앱은 수신기가 받은 기체만 계산하므로, 수신기가 촬영지 주변 상공의 비행기를 받아야 통과를 알릴 수 있습니다. 위처럼 수신기에 핫스팟을 적어 두면, 현장에서 핫스팟만 켜면 수신기와 iPhone이 같은 네트워크에 들어갑니다.</p>
 <ol>
+      <li><b>핫스팟 이름과 비밀번호를 확인합니다(집에서 한 번).</b>
+        <span>핫스팟 이름은 iPhone의 이름입니다(설정 → 일반 → 정보 → 이름). 기본 이름에 들어 있는 둥근 아포스트로피(’)나 공백 때문에 연결이 안 될 수 있으니 영문과 숫자로 짧게 바꿔 두면 편합니다. 비밀번호는 설정 → 개인용 핫스팟 → Wi-Fi 암호에 있습니다. 이 둘을 <code>piaware-config.txt</code>에 적습니다.</span></li>
       <li><b>핫스팟을 켭니다.</b>
-        <span>iPhone 설정 → 개인용 핫스팟에서 ‘다른 사람의 연결 허용’과 ‘호환성 최대화’를 켭니다.</span></li>
-      <li><b>수신기에 핫스팟을 등록합니다(집에서 한 번).</b>
-        <span>수신기 설정 화면의 Wi-Fi에서 핫스팟 이름과 비밀번호를 넣습니다. 목록에 핫스팟이 보이지 않으면(지금 연결된 Wi-Fi만 보이는 경우가 있습니다) 아래 고급 설정으로 등록하세요.</span></li>
-      <li><b>현장에서는 IP 주소를 씁니다.</b>
-        <span>핫스팟에 연결된 수신기는 <code>172.20.10.x</code> 주소를 받고, 이름 주소(<code>…l.adsb.im</code>)는 한동안 집에서 쓰던 IP 주소를 가리킬 수 있습니다. 아래처럼 IP를 <code>172.20.10.9</code>로 고정해 두면 <span class="ui">내 수신기</span>에 <code>http://172.20.10.9:8080/data/aircraft.json</code>을 넣고 쓰면 됩니다.</span></li>
-      <li><b>접속을 확인합니다.</b>
-        <span>Pi와 수신기, 안테나를 보조배터리(USB-C PD, 출력이 넉넉한 것)로 켜고, 핫스팟을 켠 휴대폰의 브라우저에서 위 주소를 엽니다. 기체 목록이 보이면 앱도 접속됩니다. 안테나는 촬영지에서도 하늘이 트인 쪽으로, 가능한 한 높이 세웁니다.</span></li>
+        <span>설정 → 개인용 핫스팟에서 ‘다른 사람의 연결 허용’과 ‘호환성 최대화’를 켭니다.</span></li>
+      <li><b>수신기를 켜고 연결을 확인합니다.</b>
+        <span>Pi를 출력이 넉넉한 USB-C PD 보조배터리나 휴대용 전원으로 켜고, 1~2분 뒤 브라우저에서 <code>http://piaware.local:8080</code>이 열리는지 봅니다. 열리면 MoonAlign도 같은 주소로 접속됩니다.</span></li>
+      <li><b>안테나를 세웁니다.</b>
+        <span>1090 MHz 신호는 거의 직진하므로 하늘이 넓게 트인 쪽으로, 가능한 한 높이 둡니다. 자석 받침이라 차 지붕에 붙일 수도 있습니다. 받을 수 있는 거리는 지형, 건물, 설치 높이에 따라 크게 달라집니다.</span></li>
     </ol>
-<p><strong>고급: SSH로 핫스팟 등록하고 IP 고정하기</strong></p>
-<p>수신기 설정 화면에서 SSH 키를 등록한 뒤 수신기에 접속해 아래를 실행합니다. 대문자 부분은 집 Wi-Fi 연결 이름, 핫스팟 이름(iPhone 설정 → 일반 → 정보 → 이름), 핫스팟 비밀번호로 바꿉니다. 집에서는 집 Wi-Fi가 먼저 연결되고, 집 Wi-Fi가 없는 곳에서는 핫스팟에 자동으로 연결됩니다. 주소 <code>172.20.10.x</code>는 iPhone 핫스팟 기준이며, Android 핫스팟은 주소 범위가 다릅니다.</p>
-<pre><code>nmcli con modify "HOME_WIFI" connection.autoconnect-priority 10
-nmcli con add type wifi con-name phone-hotspot ifname wlan0 ssid "HOTSPOT_NAME" \
-  wifi.hidden yes wifi-sec.key-mgmt wpa-psk wifi-sec.psk "HOTSPOT_PASSWORD" \
-  connection.autoconnect yes connection.autoconnect-priority 0 \
-  ipv4.method manual ipv4.addresses 172.20.10.9/28 \
-  ipv4.gateway 172.20.10.1 ipv4.dns 172.20.10.1</code></pre>
-<div class="note">수신기는 MoonAlign과 별개의 장비이며, 설치와 운영은 각 제품과 adsb.im 안내를 따르세요. 안테나를 실외에 둘 때는 고정과 낙뢰 대비에 주의하세요.</div>
+<p>adsb.im 같은 다른 수신기 이미지도 <code>aircraft.json</code>을 내보내면 같은 방법으로 쓸 수 있습니다. 주소는 각 이미지의 안내를 따르세요.</p>
+<div class="note">수신기는 MoonAlign과 별개의 장비이며, 설치와 운영은 FlightAware와 각 제품의 안내를 따르세요.</div>
 </section>
 
 <section>
