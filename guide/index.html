@@ -324,7 +324,7 @@
 </ul>
 
 <h3 id="plane-rig">Shooting rig</h3>
-<p>A plane crosses the Moon in less than a second. Filling the frame with the Moon takes a long telephoto lens, and the longer the focal length, the faster the Moon drifts out of the frame. Watching can go on for tens of minutes, so a mount that holds the Moon in the same spot lets you wait without touching the camera. Below is the rig the developer actually uses. You don't need the same gear; what matters is <b>a mount that follows the Moon</b>, <b>a camera whose shutter can be pressed over USB</b>, and <b>an <a href="#plane-receiver">ADS-B receiver</a></b>.</p>
+<p>A plane crosses the Moon in less than a second. Filling the frame with the Moon takes a long telephoto lens, and the longer the focal length, the faster the Moon drifts out of the frame. Watching can go on for hours, so a mount that holds the Moon in the same spot lets you wait without touching the camera. Below is the rig the developer actually uses. You don't need the same gear; what matters is <b>a GOTO mount that accepts ST-4 guide signals</b>, <b>a guide camera</b>, <b>a camera whose shutter can be pressed over USB</b>, and <b>an <a href="#plane-receiver">ADS-B receiver</a></b>.</p>
 <figure class="shot"><img src="/img/guide/plane-rig-en.jpg" alt="Plane shooting rig and connections" width="1620" height="1206" loading="lazy"><figcaption>The developer's plane rig. The camera and guide scope sit on one rail on an alt-az mount. The camera connects over USB to the device running MoonAlign, and the guide camera to the Mac running MoonGuide (both apps can run on the same Mac).</figcaption></figure>
 <p><strong>Gear</strong></p>
 <ul>
@@ -357,9 +357,9 @@
     </ol>
 <ul>
 <li><b>MoonGuide</b> is a Mac app that watches the Moon through a ZWO guide camera and corrects the mount with ST-4 signals (macOS 15 or later, Apple silicon). Get it at <a href="https://yjlab.io/moonguide/" rel="noopener">yjlab.io/moonguide</a>. You can rely on the mount's lunar tracking alone without guiding, but you'll need to re-center the Moon with the hand controller now and then.</li>
-<li>Burst shooting and the USB connection drain the camera battery quickly. For long watches, a <b>dummy battery</b> (DC coupler) in the battery slot can draw power from a portable power station so you can keep shooting. The α6700 uses the NP-FZ100 type.</li>
+<li>Burst shooting and the USB connection drain the camera battery quickly. For long watches, a <b>dummy battery</b> (DC coupler) in the battery slot can draw power from a portable power station so you can keep shooting.</li>
 </ul>
-<div class="note">When shooting the Moon in daylight or at dusk, never point the lens or guide scope near the Sun. Looking at the Sun directly damages eyes and equipment.</div>
+<div class="note">When shooting the Moon in daylight or at dusk, never point the lens or guide scope near the Sun. Pointing it at the Sun directly will break your equipment.</div>
 
 <h3 id="plane-camera">Camera auto capture</h3>
 <p>The camera auto capture panel on the live watch screen presses the shutter of a camera connected over USB. With auto capture on, it follows likely and predicted transits: it presses the shutter at the <span class="ui">Start burst</span> time (before the transit) and releases it at the <span class="ui">End burst</span> time (after the transit). If 5 seconds or more have passed since the aircraft's position was last observed, the app stops shooting and releases the shutter. The app only presses the shutter; photos are saved to the camera's memory card and are not downloaded to the app.</p>
