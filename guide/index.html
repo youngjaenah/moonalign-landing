@@ -83,7 +83,12 @@
   article pre code { white-space: pre; overflow-wrap: normal; }
   article .target { color: var(--target); font-weight: 600; }
   article .spot { color: var(--spot); font-weight: 600; }
-  article table { border-collapse: collapse; margin: 8px 0 16px; font-size: 0.94rem; width: 100%; overflow-wrap: anywhere; }
+  article table { border-collapse: collapse; margin: 8px 0 16px; font-size: 0.94rem; width: 100%; overflow-wrap: break-word; }
+  html[lang="ko"] article table { word-break: keep-all; } /* 한국어는 어절 단위로 줄바꿈 */
+  html[lang="ja"] article table { overflow-wrap: anywhere; } /* 일본어는 긴 가나·영문 덩어리가 폰 폭을 넘지 않게 */
+  article th:first-child, article td:first-child { padding-right: 16px; }
+  @media (min-width: 601px) { article th:first-child, article td:first-child { min-width: 7em; } }
+  article tr > th:nth-child(2):nth-last-child(2), article tr > th:nth-child(3):last-child { width: 50%; } /* 기기별 두 칸은 같은 폭 */
   article th, article td { text-align: left; border-bottom: 1px solid var(--line); padding: 7px 10px 7px 0; vertical-align: top; }
   article th { color: var(--ink-dim); font-weight: 600; }
   article kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
@@ -373,9 +378,9 @@
 <p>These differ by the device you use:</p>
 <table>
 <tr><th>Item</th><th>Mac · iPhone · iPad</th><th>Android</th></tr>
-<tr><td>Supported cameras</td><td>Sony α · Canon EOS (Canon confirmed on the EOS R50 V)</td><td>Sony α · Canon EOS (Canon confirmed on the EOS R50 V)</td></tr>
+<tr><td>Supported cameras</td><td colspan="2">Sony α · Canon EOS (Canon confirmed on the EOS R50 V)</td></tr>
 <tr><td>Sony USB connection mode</td><td>Set the camera's 'USB Connection Mode' to 'Remote Shooting', or pick 'Remote Shooting' on the selection screen that appears when you plug in the cable.</td><td>Set the camera's 'USB Connection Mode' to 'Remote Shooting' <strong>in advance</strong>. With the default 'Sel. When Connect', the camera shows a selection screen (Live Stream · Image Transfer (MSC) · Image Transfer (MTP) · Remote Shooting) when you plug in the cable, and picking 'Remote Shooting' there won't connect.</td></tr>
-<tr><td>Canon save destination</td><td>The app sets it to the memory card when connecting.</td><td>The app sets it to the memory card when connecting.</td></tr>
+<tr><td>Canon save destination</td><td colspan="2">The app sets it to the memory card when connecting.</td></tr>
 <tr><td>First connection</td><td>On the Mac, allow access to removable volumes in System Settings &gt; Privacy &amp; Security &gt; Files and Folders.</td><td>Allow the USB access request that appears when you tap <span class="ui">Connect USB</span>.</td></tr>
 <tr><td>During auto capture</td><td>The Mac stays awake. On iPhone and iPad, the screen stays on while the app is open on screen; switching to another app turns auto capture off and releases the shutter.</td><td>The screen stays on while the app is open on screen; turning the screen off or switching to another app turns auto capture off and releases the shutter.</td></tr>
 </table>

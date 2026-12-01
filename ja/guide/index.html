@@ -83,7 +83,12 @@
   article pre code { white-space: pre; overflow-wrap: normal; }
   article .target { color: var(--target); font-weight: 600; }
   article .spot { color: var(--spot); font-weight: 600; }
-  article table { border-collapse: collapse; margin: 8px 0 16px; font-size: 0.94rem; width: 100%; overflow-wrap: anywhere; }
+  article table { border-collapse: collapse; margin: 8px 0 16px; font-size: 0.94rem; width: 100%; overflow-wrap: break-word; }
+  html[lang="ko"] article table { word-break: keep-all; } /* 한국어는 어절 단위로 줄바꿈 */
+  html[lang="ja"] article table { overflow-wrap: anywhere; } /* 일본어는 긴 가나·영문 덩어리가 폰 폭을 넘지 않게 */
+  article th:first-child, article td:first-child { padding-right: 16px; }
+  @media (min-width: 601px) { article th:first-child, article td:first-child { min-width: 7em; } }
+  article tr > th:nth-child(2):nth-last-child(2), article tr > th:nth-child(3):last-child { width: 50%; } /* 기기별 두 칸은 같은 폭 */
   article th, article td { text-align: left; border-bottom: 1px solid var(--line); padding: 7px 10px 7px 0; vertical-align: top; }
   article th { color: var(--ink-dim); font-weight: 600; }
   article kbd { font: 0.85em ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
@@ -373,9 +378,9 @@
 <p>使う機器によって次の点が異なります。</p>
 <table>
 <tr><th>項目</th><th>Mac・iPhone・iPad</th><th>Android</th></tr>
-<tr><td>対応カメラ</td><td>Sony α・Canon EOS（CanonはEOS R50 Vで確認）</td><td>Sony α・Canon EOS（CanonはEOS R50 Vで確認）</td></tr>
+<tr><td>対応カメラ</td><td colspan="2">Sony α・Canon EOS（CanonはEOS R50 Vで確認）</td></tr>
 <tr><td>SonyのUSB接続モード</td><td>カメラのメニューで「USB接続モード」を「リモート撮影」にするか、ケーブルを接続したときに表示される選択画面で「リモート撮影」を選びます。</td><td>カメラのメニューで「USB接続モード」を「リモート撮影」に<strong>あらかじめ固定</strong>します。初期値の「接続時に選択」では、ケーブルを接続すると選択画面（ライブストリーミング・画像転送（MSC）・画像転送（MTP）・リモート撮影）が表示されますが、そこで「リモート撮影」を選んでも接続できません。</td></tr>
-<tr><td>Canonの保存先</td><td>接続時にアプリがメモリーカードに設定します。</td><td>接続時にアプリがメモリーカードに設定します。</td></tr>
+<tr><td>Canonの保存先</td><td colspan="2">接続時にアプリがメモリーカードに設定します。</td></tr>
 <tr><td>初めて接続するとき</td><td>Macでは、システム設定 &gt; プライバシーとセキュリティ &gt; ファイルとフォルダでリムーバブルボリュームへのアクセスを許可してください。</td><td><span class="ui">USB接続</span>を押すと表示されるUSBアクセスの要求を許可します。</td></tr>
 <tr><td>自動撮影中</td><td>Macはスリープしません。iPhone・iPadはアプリの画面を開いている間は画面をオンに保ち、他のアプリに移ると自動撮影をオフにしてシャッターを解放します。</td><td>アプリの画面を開いている間は画面をオンに保ち、画面をオフにするか他のアプリに移ると自動撮影をオフにしてシャッターを解放します。</td></tr>
 </table>
