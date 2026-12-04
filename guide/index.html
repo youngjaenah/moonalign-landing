@@ -470,6 +470,31 @@ wireless-password YOUR_HOTSPOT_PASSWORD</code></pre>
 <li><strong>How to check</strong>: Use <span class="ui">View camera position</span> in the simulation to see whether the camera is standing on the 3D building's roof. If not, go back to the planning screen, move the spot a few meters toward the roof as it appears in the 3D view, then open the simulation again to confirm the camera stands on the roof. This aligns the placement within the 3D model; confirm where you can actually stand on site.</li>
 <li>When the target is close, as with a Person subject, a few meters can change the composition. Fine-tune on site with <a href="#photo">Photo Check</a> and <a href="#ar">AR Check</a>.</li>
 </ul>
+<h3 id="sim-korea-coverage">Where 3D buildings are available in Korea</h3>
+<p>V-World 3D buildings do not cover the whole country. They are provided mainly for the <strong>central areas of major cities</strong>. Outside the areas below, the simulation shows terrain and aerial imagery only, without buildings. The positions of the Moon and Sun and the alignment calculation are the same with or without buildings.</p>
+<table>
+<tr><th>Region</th><th>Areas with 3D buildings</th></tr>
+<tr><td>Seoul</td><td>All 25 districts</td></tr>
+<tr><td>Incheon</td><td>Central Incheon, Songdo, Yeongjong, Cheongna</td></tr>
+<tr><td>Gyeonggi</td><td>Suwon, Seongnam, Yongin, Hwaseong, Ansan, Anyang, Bucheon, Gwangmyeong, Gwacheon, Gunpo, Uiwang, Siheung, Gimpo, Goyang, Guri, Hanam, Namyangju, Uijeongbu, Yangju, Pocheon, Gwangju, Icheon, Osan, Pyeongtaek, Anseong</td></tr>
+<tr><td>Busan</td><td>Haeundae, Suyeong and Nam districts, Busanjin district</td></tr>
+<tr><td>Daegu, Daejeon, Gwangju, Ulsan, Sejong</td><td>Each city center</td></tr>
+<tr><td>Gangwon</td><td>Chuncheon, Wonju, Gangneung, Sokcho</td></tr>
+<tr><td>North Chungcheong</td><td>Cheongju, Chungju</td></tr>
+<tr><td>South Chungcheong</td><td>Cheonan, Asan, Seosan</td></tr>
+<tr><td>North Jeolla</td><td>Jeonju, Iksan, Gunsan</td></tr>
+<tr><td>South Jeolla</td><td>Mokpo, Yeosu, Suncheon, Gwangyang, Naju</td></tr>
+<tr><td>North Gyeongsang</td><td>Pohang, Gyeongju (downtown, Bulguksa), Gumi, Gimcheon, Andong (downtown, Hahoe Village), Gyeongsan, Chilgok, Seongju, Yeongdeok, Ulleungdo, Dokdo</td></tr>
+<tr><td>South Gyeongsang</td><td>Changwon, Gimhae, Yangsan, Jinju, Geoje, Tongyeong, Sacheon, Uiryeong</td></tr>
+<tr><td>Jeju</td><td>Jeju City, Seogwipo (downtown, Jungmun)</td></tr>
+</table>
+<ul>
+<li><strong>Outside Seoul, only part of each city center is covered, not the whole city.</strong> Most areas are a few kilometers across, and outskirts and new towns are often missing. For example, Goyang has buildings around Hwajeong but not in Ilsan, and Busan has none around Nampo-dong.</li>
+<li><strong>Some buildings are missing even inside these areas.</strong> Some blocks are empty, and recently completed buildings may not be there.</li>
+<li>If the target has no 3D model, a silhouette pillar built from the height in your plan is shown instead. Some built-in landmarks, such as Busan Tower, appear as a <span class="ui">Supplementary 3D models · Approximate shape</span>.</li>
+<li>Where there are no buildings, the simulation cannot show buildings that block the view between the shooting spot and the target. Check the view on site or with <a href="#tips-streetview">Street View</a>.</li>
+</ul>
+<p>This list was compiled from V-World data in December 2026 and may change when the data is updated.</p>
 <h3 id="sim-overseas">Photorealistic 3D outside Korea</h3>
 <p>In Korea, V-World provides 3D buildings without a separate key setup. Outside Korea, use <strong>your own Google API key or an app subscription</strong> for photorealistic 3D. Building models are shown where data is available.</p>
 <div class="note">V-World 3D loads only when you connect from within Korea. If you open the simulation for a spot in Korea from elsewhere, the app switches to another 3D engine automatically and shows <span class="ui">Showing without 3D buildings</span> or <span class="ui">Supplementary 3D models · Approximate shape</span>. Major landmarks appear as supplementary models and other targets as a silhouette pillar. Moon and Sun positions and the alignment calculation are unchanged. With a subscription or your own Google API key, terrain and aerial imagery are shown as well, but Google has no 3D buildings for Korea.</div>
