@@ -1,0 +1,124 @@
+<!-- 생성물: 직접 고치지 말 것. 원본: corridor-template.html + strings/<lang>.json의 corridor.* (spec 024) -->
+<!DOCTYPE html>
+<!-- 원본(손으로 고치는 곳): 생성물 t/index.html은 build_landing.py가 만든다. spec 024 contracts/corridor-page.md -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 출처만 보낸다(OSM 타일 서버는 Referer 없는 요청을 막는다). 해시(#, 띠)는 Referer에 원래 안 실린다. -->
+  <meta name="referrer" content="origin">
+  <meta name="robots" content="noindex">
+  <title>Shared predicted transit area | MoonAlign</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icon/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/icon/icon-192.png">
+  <link rel="apple-touch-icon" href="/img/icon/apple-touch-icon.png">
+  <meta property="og:title" content="MoonAlign predicted transit area">
+  <meta property="og:description" content="The area where a space station can be seen crossing the moon or sun. Open the link to see it on a map.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<style>
+  :root { --bg: #ffffff; --card: #f7f7f5; --ink: #17191d; --dim: #585d66; --line: #e7e7e4; --accent: #2d5bd7; --warn: #b26a00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111317; --card: #1b1e24; --ink: #eceef2; --dim: #9aa0aa; --line: #2b2f37; --accent: #7aa2ff; --warn: #f0b350; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+  header a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 18px; }
+  .eyebrow { color: var(--dim); font-size: 14px; margin-bottom: 4px; }
+  h1 { font-size: 24px; line-height: 1.3; margin-bottom: 14px; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin-bottom: 16px; }
+  dt { color: var(--dim); }
+  dd { overflow-wrap: anywhere; }
+  #map { height: 300px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  [hidden] { display: none !important; }   /* .btn 등 display 지정이 hidden 속성을 이기지 않게 */
+  .btn { display: inline-block; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; background: var(--card); font-size: 15px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { background: var(--card); border-radius: 14px; padding: 16px; }
+  .card p { color: var(--dim); font-size: 15px; margin-bottom: 12px; }
+  .msg h2 { font-size: 20px; margin-bottom: 8px; color: var(--warn); }
+  .msg p { color: var(--dim); margin-bottom: 16px; }
+  .note { color: var(--dim); font-size: 13px; margin: -14px 0 18px; }
+  footer { color: var(--dim); font-size: 13px; margin-top: 28px; }
+
+  /* 줄 바꿈: 한국어는 띄어쓰기에서만(브라우저 기본은 글자 단위라 '확/인해야'처럼 낱말이 잘렸다, 2026-10-03),
+     일본어는 구 단위(auto-phrase, 지원 브라우저만). 긴 영문·URL은 넘치지 않게 끊는다. */
+  html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+  html:lang(ja) body { word-break: auto-phrase; }
+  button.btn { font: inherit; font-size: 15px; cursor: pointer; }
+  .trust { font-size: 14px; color: var(--dim); margin-bottom: 6px; }
+  .trust.stale { color: var(--warn); }
+  .warn { color: var(--warn); font-size: 14px; margin-bottom: 6px; }
+  .info { font-size: 15px; min-height: 1.5em; margin-bottom: 8px; }
+  .hint { color: var(--dim); font-size: 13px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header><a href="/">MoonAlign</a></header>
+
+  <section id="state-ok" hidden>
+    <p class="eyebrow" data-s="heading">Shared predicted transit area</p>
+    <h1 id="c-title"></h1>
+    <dl>
+      <dt data-s="time">Transit time</dt><dd id="c-time"></dd>
+      <dt data-s="peak">Reference moment</dt><dd id="c-peak"></dd>
+      <dt data-s="width">Band width</dt><dd id="c-width"></dd>
+      <dt data-s="sky">Sky</dt><dd id="c-sky"></dd>
+      <dt id="row-phase-dt" hidden data-s="phase">Moon illuminated</dt><dd id="row-phase-dd" hidden><span id="c-phase"></span></dd>
+    </dl>
+    <p class="trust" id="c-trust"></p>
+    <p class="warn" id="c-stale" hidden data-s="stale">This was calculated over a day ago. The real band may have shifted, so check again in the app.</p>
+    <p class="warn" id="c-past" hidden data-s="past">This transit has already passed.</p>
+    <p class="warn" id="c-horizon" hidden data-s="horizon">The body is low near the horizon, so the band is wide and easily blocked by buildings or terrain.</p>
+    <p class="warn" id="c-sun-safety" hidden data-s="sun.safety">Never look at the sun with your eyes or a camera without a solar filter.</p>
+    <div class="row" style="margin-top:14px">
+      <a class="btn primary" id="open-app" data-s="open.app">Open in MoonAlign</a>
+    </div>
+    <p class="note" data-s="open.app.note">If the app is installed, you can pick a shooting spot on this band and keep planning.</p>
+    <p class="note" id="open-app-missing" hidden data-s="open.app.missing">If the app does not open, check that it is installed and that app links are enabled.</p>
+    <p class="hint" data-s="tap.hint">Tap the map to see the transit time at that spot.</p>
+    <div id="map" role="img" aria-label="Map of the predicted transit area"></div>
+    <p class="info" id="tap-info" aria-live="polite"></p>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn" id="locate" type="button" data-s="locate">My location</button>
+    </div>
+    <p class="info" id="me-info" aria-live="polite"></p>
+    <div class="row">
+      <a class="btn" id="open-google" rel="noopener noreferrer" target="_blank" data-s="open.google">Open in Google Maps</a>
+      <a class="btn" id="open-apple" rel="noopener noreferrer" target="_blank" data-s="open.apple">Open in Apple Maps</a>
+    </div>
+  </section>
+
+  <section id="state-unsupported" class="msg" hidden>
+    <h2 data-s="unsupported.title">This link is from a newer version</h2>
+    <p data-s="unsupported.detail">This link was made with a newer version of MoonAlign. Reload the page or update the app, then open it again.</p>
+  </section>
+  <section id="state-corrupt" class="msg" hidden>
+    <h2 data-s="corrupt.title">Can&#x27;t open this link</h2>
+    <p data-s="corrupt.detail">The link may have been cut off or altered. Ask the sender to send it again.</p>
+  </section>
+  <section id="state-browser" class="msg" hidden>
+    <h2 data-s="corrupt.title">Can&#x27;t open this link</h2>
+    <p data-s="browser.detail">This browser can&#x27;t open the band. Update the browser or open the link in the MoonAlign app.</p>
+  </section>
+
+  <div class="card">
+    <p data-s="install.note">After installing, tap this link again to keep planning in the app. The app is available on the App Store and Google Play.</p>
+    <div class="row" id="stores" style="margin-bottom:0">
+      <a class="btn" id="store-apple" href="https://apps.apple.com/app/id6829691011" data-s="store.apple">App Store</a>
+      <a class="btn" id="store-play" href="https://play.google.com/store/apps/details?id=io.yjlab.moonalign" data-s="store.play">Google Play</a>
+    </div>
+  </div>
+
+  <footer data-s="footer">The band lives only inside the link and is not stored on any server. Your location stays on this device. Map © OpenStreetMap contributors.</footer>
+</main>
+<script>window.CORRIDOR_STRINGS = {"en": {"body.moon": "Moon", "body.sun": "Sun", "browser.detail": "This browser can't open the band. Update the browser or open the link in the MoonAlign app.", "corrupt.detail": "The link may have been cut off or altered. Ask the sender to send it again.", "corrupt.title": "Can't open this link", "dir.E": "east", "dir.N": "north", "dir.NE": "northeast", "dir.NW": "northwest", "dir.S": "south", "dir.SE": "southeast", "dir.SW": "southwest", "dir.W": "west", "footer": "The band lives only inside the link and is not stored on any server. Your location stays on this device. Map © OpenStreetMap contributors.", "heading": "Shared predicted transit area", "horizon": "The body is low near the horizon, so the band is wide and easily blocked by buildings or terrain.", "install.note": "After installing, tap this link again to keep planning in the app. The app is available on the App Store and Google Play.", "locate": "My location", "locate.fail": "Can't use your location.", "map.aria": "Map of the predicted transit area", "map.pin": "Predicted transit area", "me.inside": "You're inside the band · transit at {time}", "me.outside": "You're outside the band · nearest band {dist} {dir}, transit there at {time}", "og.description": "The area where a space station can be seen crossing the moon or sun. Open the link to see it on a map.", "og.title": "MoonAlign predicted transit area", "open.app": "Open in MoonAlign", "open.app.missing": "If the app does not open, check that it is installed and that app links are enabled.", "open.app.note": "If the app is installed, you can pick a shooting spot on this band and keep planning.", "open.apple": "Open in Apple Maps", "open.google": "Open in Google Maps", "page.title": "Shared predicted transit area | MoonAlign", "past": "This transit has already passed.", "peak": "Reference moment", "peak.value": "{time} · {body} altitude {alt}° · azimuth {az}°", "phase": "Moon illuminated", "sky": "Sky", "sky.day": "Day", "sky.night": "Night", "sky.sun": "Day (sun)", "stale": "This was calculated over a day ago. The real band may have shifted, so check again in the app.", "store.apple": "App Store", "store.play": "Google Play", "sun.safety": "Never look at the sun with your eyes or a camera without a solar filter.", "tap.hint": "Tap the map to see the transit time at that spot.", "tap.inside": "Transit here at {time}", "tap.outside": "Outside the band · nearest band {dist} {dir}, transit there at {time}", "time": "Transit time", "title.css.moon": "Tiangong lunar transit: predicted area", "title.css.sun": "Tiangong solar transit: predicted area", "title.iss.moon": "ISS lunar transit: predicted area", "title.iss.sun": "ISS solar transit: predicted area", "trust": "Predicted at {time} · expected error ±{u} km · recalculating in the app may change it.", "unsupported.detail": "This link was made with a newer version of MoonAlign. Reload the page or update the app, then open it again.", "unsupported.title": "This link is from a newer version", "width": "Band width"}, "ja": {"body.moon": "月", "body.sun": "太陽", "browser.detail": "このブラウザでは帯を開けません。ブラウザをアップデートするか、MoonAlignアプリでリンクを開いてください。", "corrupt.detail": "リンクが途中で切れたか、変更された可能性があります。送った人にもう一度送ってもらってください。", "corrupt.title": "このリンクを開けません", "dir.E": "東", "dir.N": "北", "dir.NE": "北東", "dir.NW": "北西", "dir.S": "南", "dir.SE": "南東", "dir.SW": "南西", "dir.W": "西", "footer": "帯の情報はリンクの中だけにあり、サーバーには保存されません。現在地はこの端末の中だけで使います。地図 © OpenStreetMap contributors.", "heading": "共有された通過予測エリア", "horizon": "天体が地平線近くで低いため帯が広く、建物や地形に隠れやすくなります。", "install.note": "インストール後にこのリンクをもう一度タップすると、アプリで計画を続けられます。アプリはApp StoreとGoogle Playで入手できます。", "locate": "現在地", "locate.fail": "位置情報を使えません。", "map.aria": "通過予測エリアの地図", "map.pin": "通過予測エリア", "me.inside": "現在地は帯の中です・通過 {time}", "me.outside": "現在地は帯の外です・最も近い帯まで{dir}へ{dist}、そこでの通過 {time}", "og.description": "宇宙ステーションが月や太陽の前を横切る様子が見えるエリアです。リンクを開いて地図で確認してください。", "og.title": "MoonAlign 通過予測エリア", "open.app": "MoonAlignアプリで開く", "open.app.missing": "アプリが開かない場合は、インストール状況とリンクの関連付け設定をご確認ください。", "open.app.note": "アプリがインストールされていれば、この帯の上に撮影地を決めて計画を続けられます。", "open.apple": "Appleマップで開く", "open.google": "Googleマップで開く", "page.title": "共有された通過予測エリア：MoonAlign", "past": "この通過はすでに終わっています。", "peak": "代表時刻", "peak.value": "{time}・{body}の高度 {alt}°・方位 {az}°", "phase": "月の輝面", "sky": "空", "sky.day": "昼", "sky.night": "夜", "sky.sun": "昼（太陽）", "stale": "計算から1日以上たっています。実際の帯はずれている可能性があるので、アプリで確認し直してください。", "store.apple": "App Store", "store.play": "Google Play", "sun.safety": "太陽を減光フィルターなしで肉眼やカメラで見ないでください。", "tap.hint": "地図をタップすると、その場所の通過時刻を確認できます。", "tap.inside": "この場所の通過 {time}", "tap.outside": "帯の外・最も近い帯まで{dir}へ{dist}、そこでの通過 {time}", "time": "通過時刻", "title.css.moon": "天宮月面通過の予測エリア", "title.css.sun": "天宮太陽面通過の予測エリア", "title.iss.moon": "ISS月面通過の予測エリア", "title.iss.sun": "ISS太陽面通過の予測エリア", "trust": "{time}に計算した予測・予想誤差 ±{u} km・アプリで再計算すると変わることがあります。", "unsupported.detail": "このリンクはより新しいバージョンのMoonAlignで作成されました。ページを再読み込みするか、アプリをアップデートしてからもう一度開いてください。", "unsupported.title": "新しいバージョンのリンクです", "width": "帯の幅"}, "ko": {"body.moon": "달", "body.sun": "태양", "browser.detail": "이 브라우저에서는 띠를 열 수 없어요. 브라우저를 업데이트하거나 MoonAlign 앱에서 링크를 여세요.", "corrupt.detail": "링크가 잘렸거나 바뀌었을 수 있어요. 보낸 사람에게 다시 보내 달라고 하세요.", "corrupt.title": "이 링크를 열 수 없어요", "dir.E": "동쪽", "dir.N": "북쪽", "dir.NE": "북동쪽", "dir.NW": "북서쪽", "dir.S": "남쪽", "dir.SE": "남동쪽", "dir.SW": "남서쪽", "dir.W": "서쪽", "footer": "띠 정보는 링크 안에만 있고 서버에 저장되지 않아요. 내 위치는 이 기기 안에서만 써요. 지도 © OpenStreetMap contributors.", "heading": "공유받은 통과 예측 지역", "horizon": "천체가 지평선 가까이 낮아서 띠가 넓고, 건물·지형에 가리기 쉬워요.", "install.note": "설치한 뒤 이 링크를 다시 누르면 앱에서 이어서 계획할 수 있어요. 앱은 App Store와 Google Play에서 받을 수 있어요.", "locate": "내 위치", "locate.fail": "위치를 쓸 수 없어요.", "map.aria": "통과 예측 지역 지도", "map.pin": "통과 예측 지역", "me.inside": "내 위치는 띠 안이에요 · 통과 {time}", "me.outside": "내 위치는 띠 밖이에요 · 가장 가까운 띠까지 {dir} {dist}, 그 자리 통과 {time}", "og.description": "우주정거장이 달이나 해 앞을 지나는 모습이 보이는 지역이에요. 링크를 눌러 지도에서 확인하세요.", "og.title": "MoonAlign 통과 예측 지역", "open.app": "MoonAlign 앱에서 열기", "open.app.missing": "앱이 열리지 않으면 설치 여부와 링크 연결 설정을 확인하세요.", "open.app.note": "앱이 설치돼 있으면 이 띠 위에 촬영지를 정하고 이어서 계획할 수 있어요.", "open.apple": "Apple 지도에서 열기", "open.google": "Google 지도에서 열기", "page.title": "공유받은 통과 예측 지역 | MoonAlign", "past": "이미 지난 통과예요.", "peak": "대표 순간", "peak.value": "{time} · {body} 고도 {alt}° · 방위 {az}°", "phase": "달의 밝은 면", "sky": "하늘", "sky.day": "낮", "sky.night": "밤", "sky.sun": "낮(태양)", "stale": "계산한 지 하루가 넘었어요. 실제 띠는 더 밀렸을 수 있으니 앱에서 다시 확인하세요.", "store.apple": "App Store", "store.play": "Google Play", "sun.safety": "해를 필터 없이 맨눈이나 카메라로 보지 마세요.", "tap.hint": "지도를 누르면 그 자리의 통과 시각을 볼 수 있어요.", "tap.inside": "이 자리 통과 {time}", "tap.outside": "띠 밖 · 가장 가까운 띠까지 {dir} {dist}, 그 자리 통과 {time}", "time": "통과 시각", "title.css.moon": "톈궁 달 통과 예측 지역", "title.css.sun": "톈궁 태양면 통과 예측 지역", "title.iss.moon": "ISS 달 통과 예측 지역", "title.iss.sun": "ISS 태양면 통과 예측 지역", "trust": "{time}에 계산한 예측 · 예상 오차 ±{u} km · 앱에서 다시 계산하면 바뀔 수 있어요.", "unsupported.detail": "이 링크는 더 새 버전의 MoonAlign에서 만들었어요. 페이지를 새로 고치거나 앱을 업데이트한 뒤 다시 열어 주세요.", "unsupported.title": "새 버전 링크예요", "width": "띠 폭"}};</script>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/p/share.js"></script>
+<script src="/t/corridor.js"></script>
+</body>
+</html>

@@ -188,7 +188,7 @@
   }
 
   var api = {
-    parseShareFragment: parseShareFragment, browserInflateRaw: browserInflateRaw,
+    parseShareFragment: parseShareFragment, browserInflateRaw: browserInflateRaw, b64urlToBytes: b64urlToBytes,
     distanceKm: distanceKm, mapLinks: mapLinks, appLink: appLink, eclipseLabel: eclipseLabel, VERSION: VERSION,
   };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
@@ -310,7 +310,8 @@
     drawMap(p);
   }
 
-  if (typeof document !== 'undefined') {
+  // 띠 공유 페이지(/t, spec 024)도 이 파일을 실어 해제 함수만 쓴다: 계획 페이지 문구(SHARE_STRINGS)가 있을 때만 그린다.
+  if (typeof document !== 'undefined' && root.SHARE_STRINGS) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
     window.addEventListener('hashchange', function () { location.reload(); });
   }
