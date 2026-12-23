@@ -211,6 +211,18 @@
   function dayTime(L, z, ms) {
     return fmt(L, z, { month: 'short', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(ms));
   }
+  // 시각마다 시간대 이름을 붙인다(EST·JST, 약자가 없는 곳은 GMT+2): 링크의 시간대는 보낸 사람의 계획 시간대라
+  // 다른 나라에서 보면 자기 시각으로 읽기 쉽다. 그 순간의 이름이라 서머타임도 따라간다.
+  function zoneName(L, z, ms) {
+    try {
+      var p = fmt(L, z, { hour: 'numeric', timeZoneName: 'short' }).formatToParts(new Date(ms));
+      for (var i = 0; i < p.length; i++) if (p[i].type === 'timeZoneName') return p[i].value;
+    } catch (e) { /* 이름을 못 구하면 붙이지 않는다 */ }
+    return '';
+  }
+  function withZone(L, z, ms, s) { var n = zoneName(L, z, ms); return n ? s + ' ' + n : s; }
+  function clockZ(L, z, ms) { return withZone(L, z, ms, clock(L, z, ms)); }
+  function dayTimeZ(L, z, ms) { return withZone(L, z, ms, dayTime(L, z, ms)); }
 
   function appLink(fragment, plat) {
     var d = String(fragment || '').replace(/^#/, '');
@@ -229,7 +241,7 @@
 
   function pointText(prefixKey, pt) {
     var S = state.S, c = state.c, d = describePoint(pt, c);
-    var time = clock(state.L, c.timeZoneId, d.t);
+    var time = clockZ(state.L, c.timeZoneId, d.t);
     if (d.inside) return fill(S[prefixKey + '.inside'], { time: time });
     return fill(S[prefixKey + '.outside'], { dir: S['dir.' + d.dir] || d.dir, dist: formatKm(d.km), time: time });
   }
@@ -301,10 +313,10 @@
     var c = r.corridor, z = c.timeZoneId, now = Date.now();
     state.c = c;
     setText('c-title', S['title.' + c.station + '.' + c.body]);
-    setText('c-time', dayTime(Lg, z, c.center[0][2]) + ' ~ ' + clock(Lg, z, c.center[c.center.length - 1][2]) + ' (' + z + ')');
+    setText('c-time', dayTime(Lg, z, c.center[0][2]) + ' ~ ' + clockZ(Lg, z, c.center[c.center.length - 1][2]) + ' (' + z + ')');
     var bodyName = S['body.' + c.body];
     setText('c-peak', fill(S['peak.value'], {
-      time: clock(Lg, z, c.nearestTimeMs), body: bodyName, alt: c.altDeg.toFixed(1), az: Math.round(c.azDeg),
+      time: clockZ(Lg, z, c.nearestTimeMs), body: bodyName, alt: c.altDeg.toFixed(1), az: Math.round(c.azDeg),
     }));
     setText('c-width', formatKm(c.widthKm));
     setText('c-sky', c.body === 'moon' ? (c.night ? S['sky.night'] : S['sky.day']) : S['sky.sun']);
@@ -312,7 +324,7 @@
     show('c-horizon', isNearHorizon(c));
     show('c-sun-safety', c.body === 'sun');
     show('c-past', isPast(c, now));
-    setText('c-trust', fill(S['trust'], { time: dayTime(Lg, z, c.computedAtMs), u: c.uncertKm.toFixed(1) }));
+    setText('c-trust', fill(S['trust'], { time: dayTimeZ(Lg, z, c.computedAtMs), u: c.uncertKm.toFixed(1) }));
     if (isStale(c, now)) { el('c-trust').classList.add('stale'); show('c-stale', true); }
     el('open-app').href = appLink(location.hash, plat);
     if (plat === 'other') { el('open-app').hidden = true; document.querySelectorAll('[data-s="open.app.note"]').forEach(function (e) { e.hidden = true; }); }
